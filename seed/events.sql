@@ -1,0 +1,5 @@
+-- The requested seven "Part 3" cases were not included in the supplied
+-- specification. No event identifiers, labels, dates, or source-document
+-- names are invented here. The exact event schema also has no date_precision
+-- column. Add the source-backed rows once those inputs and a schema revision
+-- are supplied.

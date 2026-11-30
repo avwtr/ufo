@@ -1,0 +1,20 @@
+[budget]
+max_usd = 100.0
+usd_per_gb = 0.0
+usd_per_1k_req = 0.02
+hard_stop = true
+
+[net]
+concurrency = 6
+timeout_s = 90
+retries = 2
+user_agent = "HRS-research/0.2 (academic)"
+
+[limits]
+max_bytes_per_file = 83886080
+max_files_per_run = 600
+
+[paths]
+corpus = "corpus"
+db = "registry.sqlite"
+journal = "JOURNAL.md"

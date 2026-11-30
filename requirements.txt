@@ -1,0 +1,7 @@
+requests
+pypdf
+astropy
+pytesseract
+pdf2image
+pytest
+skyfield

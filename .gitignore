@@ -1,0 +1,7 @@
+.venv/
+corpus/
+*.sqlite*
+*.sqlite-wal
+*.sqlite-shm
+__pycache__/
+.pytest_cache/
