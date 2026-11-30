@@ -1,0 +1,5 @@
+id,ts_utc,lat,lon,azimuth,elevation
+plausible-1,2024-03-20T20:45:00,0,0,270,5
+plausible-2,2024-03-20T20:45:00,0,0,260,10
+midday,2024-03-20T12:00:00,0,0,270,5
+azimuth-offset,2024-03-20T20:45:00,0,0,30,5
