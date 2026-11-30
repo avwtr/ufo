@@ -1,5 +1,6 @@
 requests
 pypdf
+cryptography
 astropy
 pytesseract
 pdf2image

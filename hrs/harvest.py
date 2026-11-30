@@ -56,6 +56,14 @@ def _value(item, *keys, default=None):
     return default
 
 
+def _kind(item):
+    explicit = _value(item, "type", "file_type", "extension")
+    if explicit:
+        return str(explicit).lower().lstrip(".")
+    url = _value(item, "mirror_url", "source_url", "url", default="")
+    return Path(urlparse(str(url)).path).suffix.lower().lstrip(".")
+
+
 def _download_url(detail, mirror=True):
     keys = ("mirror_url", "download_url", "file_url", "url") if mirror else (
         "source_url", "source", "original_url"
@@ -72,7 +80,7 @@ def _fetch_one(summary, expected, ledger):
         "id": ident,
         "title": _value(summary, "title", "name", default=""),
         "agency": _value(summary, "agency", "organization", default=""),
-        "type": str(_value(summary, "type", "file_type", "extension", default="")).lower().lstrip("."),
+        "type": _kind(summary),
         "date_event": _value(summary, "date_event", "event_date", "date"),
         "date_released": _value(summary, "date_released", "release_date"),
         "source_url": _value(summary, "source_url", "source"),
@@ -99,7 +107,7 @@ def _fetch_one(summary, expected, ledger):
         record.update({
             "title": _value(merged, "title", "name", default=""),
             "agency": _value(merged, "agency", "organization", default=""),
-            "type": str(_value(merged, "type", "file_type", "extension", default=record["type"])).lower().lstrip("."),
+            "type": _kind(merged) or record["type"],
             "date_event": _value(merged, "date_event", "event_date", "date"),
             "date_released": _value(merged, "date_released", "release_date"),
         })
@@ -139,13 +147,17 @@ def run(types=("pdf",), limit=None):
     ledger = Ledger()
     files_text, _ = get(session(), FILES_URL, ledger, tag="files-index")
     manifest_text, _ = get(session(), MANIFEST_URL, ledger, tag="manifest")
+    manifest_payload = json.loads(manifest_text)
     files = _items(json.loads(files_text))
-    have = _manifest(json.loads(manifest_text))
+    if not files:
+        # The documented files.json endpoint currently returns 404; the
+        # signed manifest contains the same identifiers and source metadata.
+        files = _items(manifest_payload)
+    have = _manifest(manifest_payload)
     requested = {kind.lower().lstrip(".") for kind in types}
     selected = [
         item for item in files
-        if str(_value(item, "type", "file_type", "extension", default="")).lower().lstrip(".")
-        in requested
+        if _kind(item) in requested
     ]
     cap = min(
         int(limit) if limit is not None else CONFIG["limits"]["max_files_per_run"],

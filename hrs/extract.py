@@ -15,23 +15,30 @@ def _pypdf(path):
 def _ocr(path):
     try:
         import pytesseract
-        from pdf2image import convert_from_path
+        from pdf2image import convert_from_path, pdfinfo_from_path
     except ImportError:
         return "", "ocr_unavailable"
     try:
-        return "\n".join(
-            pytesseract.image_to_string(image)
-            for image in convert_from_path(path)
-        ), "ocr"
-    except Exception:
-        return "", "ocr_error"
+        pages = int(pdfinfo_from_path(path)["Pages"])
+        text = []
+        for page in range(1, pages + 1):
+            images = convert_from_path(
+                path, dpi=200, first_page=page, last_page=page,
+                thread_count=1,
+            )
+            text.append(pytesseract.image_to_string(images[0]))
+        return "\n".join(text), "ocr"
+    except Exception as exc:
+        return "", f"ocr_error:{type(exc).__name__}"
 
 
 def run():
     with db() as conn:
         rows = conn.execute(
             "SELECT id,path FROM doc WHERE status='ok' AND type='pdf' "
-            "AND id NOT IN (SELECT doc_id FROM extraction)"
+            "AND id NOT IN ("
+            "SELECT doc_id FROM extraction WHERE ok=1 OR method='ocr'"
+            ")"
         ).fetchall()
     out_dir = Path(CONFIG["paths"]["corpus"]) / "_text"
     out_dir.mkdir(parents=True, exist_ok=True)
